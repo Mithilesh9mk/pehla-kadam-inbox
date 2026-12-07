@@ -9,7 +9,7 @@
 - One line only.
 
 ## Payment failed
-- Ask for the UPI transaction ID. It takes 5-7 working days. No instant refund.
+- Money debited for a failed or pending payment is auto-reversed in 5-7 working days. Ask for the UPI transaction ID. No instant refund.
 
 ## Refunds
 - Full refund within 7 days of purchase if under 30% watched. Otherwise offer a course switch.

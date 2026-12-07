@@ -22,8 +22,8 @@ payment_failed, refund_request, certificate_not_received, login_issue, course_ac
 Hard checks: under 60 words, no emojis, Hinglish if customer wrote Hinglish, STOP reply = one line only, never promise job/instant refund.
 
 ## Tech rules
-- Python 3, pandas, gspread, python-dotenv, rapidfuzz, scikit-learn
-- Classification is keyword rules with fixed priority order (exact words first, then typo matching). If no rule matches, use the nearest example in config/verified_examples.csv (TF-IDF). Replies are policy templates. No network calls except optional Google Sheets.
+- Python 3, pandas, gspread, python-dotenv, rapidfuzz, scikit-learn (anthropic only for --llm-fallback)
+- Classification is keyword rules with fixed priority order (exact words first, then typo matching). If no rule matches, use the nearest example in config/verified_examples.csv (TF-IDF). Replies are policy templates. No network calls except optional Google Sheets and the optional --llm-fallback flag (Claude, only for new "review" rows).
 - Never hardcode credentials. Never commit .env
 - Normalize text before matching rules
 - Validate every label is in the allowed 8, fail loudly otherwise

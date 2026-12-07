@@ -19,8 +19,8 @@ HINGLISH_WORDS = {"hai", "kya", "nahi", "chahiye", "milega", "kab", "kiya", "gay
 
 TEMPLATES = {
     "payment_failed": {
-        "hinglish": "Aapko hui pareshani ke liye sorry. Kripya apni UPI transaction ID bhejiye taaki hamari team payment check kar sake. Ise solve hone mein 5-7 working days lagte hain, refund turant nahi hota. Dhanyavaad.",
-        "english": "Sorry for the trouble. Please share your UPI transaction ID so our team can check this payment. It takes 5-7 working days to resolve, and refunds are not instant. Thank you for your patience.",
+        "hinglish": "Aapko hui pareshani ke liye sorry. Agar paisa kat gaya hai aur payment fail ya pending hai, toh amount 5-7 working days mein apne aap wapas aa jata hai, turant nahi. Kripya apni UPI transaction ID bhejiye taaki hamari team check kar sake.",
+        "english": "Sorry for the trouble. If money was debited and the payment failed or is pending, it is auto-reversed in 5-7 working days, not instantly. Please share your UPI transaction ID so our team can check. Thank you for your patience.",
     },
     "refund_request": {
         "hinglish": "Message karne ke liye dhanyavaad. Purchase ke 7 din ke andar, agar course 30% se kam dekha hai, toh full refund milta hai. Warna hum aapko course switch ka option de sakte hain. Kripya apna registered mobile number bhejiye.",

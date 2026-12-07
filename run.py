@@ -3,6 +3,7 @@
     python run.py                     # new messages only
     python run.py --add batch.csv     # also take in the messages from another CSV
     python run.py --full              # reprocess everything and replace the saved rows
+    python run.py --llm-fallback      # ask Claude about "review" rows (optional, costs money)
 """
 import time
 
@@ -20,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 import pandas as pd  # noqa: E402
 
+import llm_fallback  # noqa: E402
 import sheets  # noqa: E402
 from classify import classify_text, read_overrides  # noqa: E402
 from normalize import INBOX, OUTPUT_DIR, ROOT, normalize  # noqa: E402
@@ -29,7 +31,7 @@ OUTPUT = sheets.OUTPUT
 PROCESSED = OUTPUT_DIR / "processed_ids.txt"
 CACHE = OUTPUT_DIR / "labels_cache.json"
 RUN_LOG = OUTPUT_DIR / "run_log.csv"
-CONFIDENCE = OUTPUT_DIR / "confidence.csv"  # rule / similar / review / override per message
+CONFIDENCE = OUTPUT_DIR / "confidence.csv"  # rule / similar / review / override / llm per message
 ADDED = OUTPUT_DIR / "added_messages.csv"  # every extra batch, so it is still known next time
 INPUT_COLUMNS = ["message_id", "received_at", "message"]
 # A cached label is only valid for the code and examples that produced it.
@@ -119,6 +121,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--full", action="store_true", help="reprocess everything from scratch")
     parser.add_argument("--add", metavar="CSV", help="extra messages: " + ",".join(INPUT_COLUMNS))
+    parser.add_argument("--llm-fallback", action="store_true", help="ask Claude about review rows")
     args = parser.parse_args()
     full = args.full
 
@@ -137,10 +140,19 @@ def main() -> None:
     if reply_ids - known:
         sys.exit(f"reply_ids.txt: no such message_id: {', '.join(sorted(reply_ids - known))}")
 
+    labels = label(new, full)
+    asked = {}  # answers from Claude: never cached, and only for new rows flagged "review"
+    if args.llm_fallback:
+        asked = llm_fallback.relabel(
+            {i: m for i, m, (_, c) in zip(new["message_id"], new["message"], labels)
+             if c == "review" and i not in overrides})
+
     rows, review, how = [], [], []
-    for message_id, message, (intent, confidence) in zip(new["message_id"], new["message"], label(new, full)):
+    for message_id, message, (intent, confidence) in zip(new["message_id"], new["message"], labels):
         if message_id in overrides:
             intent, confidence = overrides[message_id], "override"
+        elif message_id in asked:
+            intent, confidence = asked[message_id], "llm"
         elif confidence == "review":
             review.append(f"{message_id} ({intent}?)")
         reply = TEMPLATES[intent][detect_language(message)] if message_id in reply_ids else ""
