@@ -1,0 +1,5 @@
+pandas
+gspread
+python-dotenv
+rapidfuzz
+scikit-learn

@@ -1,0 +1,27 @@
+# Reply policy, from the facts the owner gave. Reply templates in src/replies.py follow this.
+
+## Every reply
+- Under 60 words, no emojis, polite. Hinglish if the customer wrote Hinglish.
+- Never promise a job, placement, internship or instant refund.
+- Never ask for an OTP, password or UPI PIN. (Added by Claude as a safety rule; confirm.)
+
+## Stop messages
+- One line only.
+
+## Payment failed
+- Ask for the UPI transaction ID. It takes 5-7 working days. No instant refund.
+
+## Refunds
+- Full refund within 7 days of purchase if under 30% watched. Otherwise offer a course switch.
+
+## Certificates
+- Issued within 24 hours of passing the final test. Name corrections take 48 hours.
+
+## Job questions
+- Mention skills, certificate and practice. No promise of job, placement or internship.
+
+## Prices
+- Rs 249 per course. Data Analytics Pro Rs 1,499. No discount codes right now. EMI not available.
+
+## Login and course access
+- No policy given yet. Replies only ask for details so the team can check.
