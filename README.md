@@ -126,6 +126,8 @@ See [docs/sheet_setup.md](docs/sheet_setup.md). No key files or Google Cloud set
 - Asking how refunds work counts as `refund_request`.
 - A stop request wins over everything else in the same message.
 
-**Replies** are fixed templates. Hinglish is detected from a short word list. There is no policy yet for login or course access problems, so those replies only ask for details. The rule "never ask for an OTP, password or UPI PIN" was added by the AI assistant as a safety measure and still needs the owner's confirmation.
+**Replies** are fixed templates. Hinglish is detected from a short word list. The policy has no rule for login or course access problems, so those replies only ask for details. The login reply also tells the customer not to send their password or OTP; that safety line is my addition, not part of the policy.
+
+**Not tested for real:** the PC-to-Google-Sheet route (`apps_script/Code.gs`) has only been run against a stand-in, never a real sheet.
 
 **The optional Claude fallback is not deterministic:** the same message can get a different answer another time. It has been tested only with a stand-in, never with a real call.

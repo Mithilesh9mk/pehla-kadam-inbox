@@ -58,7 +58,7 @@ def test_append_mode() -> None:
         print("ok  output.csv alone is enough to know what is done")
 
         # a hand-edited reply must survive, and one new message must add exactly one row
-        edited = first.replace(b"Noted, we will", b"EDITED BY HAND, we will")
+        edited = first.replace(b"You are unsubscribed", b"EDITED BY HAND")
         assert edited != first
         output.write_bytes(edited)
         with open(project / "data" / "support_messages_200.csv", "a", encoding="utf-8") as f:

@@ -291,3 +291,25 @@ PHASE 3: EXPLAIN TO ME IN SIMPLE LANGUAGE (no jargon, like explaining to a non-t
 6. WHAT TO SAY: a 3-line summary I can say in the interview about input, process and output.
 Draw a simple text flow diagram for input -> process -> output.
 ~~~~
+
+## 15. Named input and output sheets
+
+~~~~text
+So have you properly named the input and output Google Sheet? Because as soon as I click run in the Google Colab to run the script, from the input, that script should be fetched by, on new messages, not the old one, the schedule previously fetched, and it should append in the output Google Sheet. And you will also have to properly name this Google Sheet so we don't get confused.
+~~~~
+
+~~~~text
+Also, in the output Google Sheet, so that it should look easy and clean to the eyes, please format the output Google Sheet so that as they open, we should know that what are the new ones from the previous, from the yesterday's, so that we are directly focusing on what's needed to focus.Without changing the actual format and structure, just visually and to appear.
+~~~~
+
+## 16. Checking against the task brief
+
+The task brief and reply policy were pasted above this message.
+
+~~~~text
+So above is the pasted thing from the Google call, from what the interviewer asked me to do for this project. We have did this, but still I wanted to go based on this that whether we have completed the project 100% to meet their expectation for what they have asked, or is there anything that we will need to do. So I am giving you the entire thing that they have given me so that you have the idea.
+~~~~
+
+~~~~text
+And tell me, how should I share this project to them?And they should be able to rerun this entire project, and also they will add their new entries, or I will also test. So that should be also working in an append form, right? That should also work.
+~~~~

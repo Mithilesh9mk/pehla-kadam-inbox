@@ -23,8 +23,8 @@ TEMPLATES = {
         "english": "Sorry for the trouble. If money was debited and the payment failed or is pending, it is auto-reversed in 5-7 working days, not instantly. Please share your UPI transaction ID so our team can check. Thank you for your patience.",
     },
     "refund_request": {
-        "hinglish": "Message karne ke liye dhanyavaad. Purchase ke 7 din ke andar, agar course 30% se kam dekha hai, toh full refund milta hai. Warna hum aapko course switch ka option de sakte hain. Kripya apna registered mobile number bhejiye.",
-        "english": "Thank you for writing to us. You can get a full refund within 7 days of purchase if you have watched under 30% of the course. Otherwise, we can offer you a course switch. Please share your registered mobile number so we can check.",
+        "hinglish": "Message karne ke liye dhanyavaad. Purchase ke 7 din ke andar, agar course 30% se kam dekha hai, toh full refund milta hai. Warna refund nahi milta, lekin hum aapko course switch ka option de sakte hain. Kripya apna registered mobile number bhejiye.",
+        "english": "Thank you for writing to us. You can get a full refund within 7 days of purchase if you have watched under 30% of the course. Otherwise there is no refund, but we can offer you a course switch. Please share your registered mobile number so we can check.",
     },
     "certificate_not_received": {
         "hinglish": "Final test pass karne ke 24 ghante ke andar certificate issue hota hai. Name correction mein 48 ghante lagte hain. Agar 24 ghante se zyada ho gaye hain, toh kripya apna registered mobile number aur course name bhejiye. Dhanyavaad.",
@@ -47,8 +47,8 @@ TEMPLATES = {
         "english": "Thank you for asking. Our courses help you build skills through practice, and you get a certificate after passing the final test. We do not guarantee a job, placement or internship. Please let us know if you have other questions.",
     },
     "stop_messages": {
-        "hinglish": "Theek hai, ab hum aapko message nahi bhejenge.",
-        "english": "Noted, we will stop sending you messages.",
+        "hinglish": "Aapko unsubscribe kar diya gaya hai, ab message nahi aayenge.",
+        "english": "You are unsubscribed and will not receive more messages.",
     },
 }
 
