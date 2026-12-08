@@ -1,5 +1,8 @@
 """Classify and draft NEW messages only, then append them. Saved rows are never changed.
 
+A draft reply is written for the IDs in config/reply_ids.txt and for every message that is not
+one of the 200 sample messages (M001 to M200).
+
     python run.py                     # new messages only
     python run.py --add batch.csv     # also take in the messages from another CSV
     python run.py --full              # reprocess everything and replace the saved rows
@@ -31,6 +34,7 @@ OUTPUT = sheets.OUTPUT
 PROCESSED = OUTPUT_DIR / "processed_ids.txt"
 CACHE = OUTPUT_DIR / "labels_cache.json"
 RUN_LOG = OUTPUT_DIR / "run_log.csv"
+SAMPLE_IDS = {f"M{n:03d}" for n in range(1, 201)}  # the given inbox: only the chosen 10 of these get a reply
 CONFIDENCE = OUTPUT_DIR / "confidence.csv"  # rule / similar / review / override / llm per message
 ADDED = OUTPUT_DIR / "added_messages.csv"  # every extra batch, so it is still known next time
 INPUT_COLUMNS = ["message_id", "received_at", "message"]
@@ -155,7 +159,8 @@ def main() -> None:
             intent, confidence = asked[message_id], "llm"
         elif confidence == "review":
             review.append(f"{message_id} ({intent}?)")
-        reply = TEMPLATES[intent][detect_language(message)] if message_id in reply_ids else ""
+        wanted = message_id in reply_ids or message_id not in SAMPLE_IDS
+        reply = TEMPLATES[intent][detect_language(message)] if wanted else ""
         rows.append({"message_id": message_id, "intent": intent, "draft_reply": reply})
         how.append({"message_id": message_id, "confidence": confidence})
 

@@ -2,6 +2,7 @@
 
     python tests/test_llm_fallback.py
 """
+import csv
 import json
 import os
 import shutil
@@ -48,7 +49,7 @@ def run(mode: str, rows: list[str]) -> tuple[str, dict, dict, str]:
                                 cwd=project, capture_output=True, text=True, env=env)
         assert result.returncode == 0, result.stdout + result.stderr
         out = project / "output"
-        read = lambda name: dict(line.split(",")[:2] for line in (out / name).read_text().split()[-len(rows):])
+        read = lambda name: dict(row[:2] for row in list(csv.reader((out / name).open(encoding="utf-8")))[-len(rows):])
         cache = (out / "labels_cache.json").read_text(encoding="utf-8")
         return result.stdout, read("output.csv"), read("confidence.csv"), cache
 

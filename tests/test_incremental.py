@@ -66,7 +66,8 @@ def test_append_mode() -> None:
         assert "1 new processed, 200 skipped" in run(project)
         after = output.read_bytes()
         assert after.startswith(edited)
-        assert after[len(edited):].split() == [b"M201,refund_request,"]
+        assert after[len(edited):].startswith(b'M201,refund_request,"Message karne')
+        assert len(after[len(edited):].splitlines()) == 1  # a new message gets a draft reply
         print("ok  new message appended, earlier rows byte-for-byte the same")
 
         batch = project / "batch.csv"
@@ -260,8 +261,10 @@ def test_webhook() -> None:
     server.shutdown()
     server.server_close()
     assert [len(body["rows"]) for body in FakeScript.received] == [200, 1]
-    assert FakeScript.received[1] == {"token": "t0ken", "rows": [
-        {"message_id": "M900", "intent": "login_issue", "draft_reply": ""}]}
+    sent = FakeScript.received[1]["rows"][0]
+    assert FakeScript.received[1]["token"] == "t0ken"
+    assert (sent["message_id"], sent["intent"]) == ("M900", "login_issue")
+    assert sent["draft_reply"].startswith("Login mein")  # a new message gets a draft reply
     print("ok  webhook: sends only rows not sent before")
 
 

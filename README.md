@@ -1,8 +1,8 @@
 # Pehla Kadam support inbox
 
-Gives each customer support message (English and Hinglish) exactly one of 8 intents and writes policy-based draft replies for 10 selected messages. It uses fixed word rules and a small text-similarity fallback, so it runs without any paid AI service. Nothing is sent to customers.
+Gives each customer support message (English and Hinglish) exactly one of 8 intents and writes policy-based draft replies: for 10 selected messages of the sample inbox, and for every new message added later. It uses fixed word rules and a small text-similarity fallback, so it runs without any paid AI service. Nothing is sent to customers.
 
-Output: `message_id, intent, draft_reply` (the reply is blank except for the 10).
+Output: `message_id, intent, draft_reply` (in the 200 sample messages the reply is blank except for the 10).
 
 ## How to run (pick one)
 
@@ -104,7 +104,7 @@ See [docs/sheet_setup.md](docs/sheet_setup.md). No key files or Google Cloud set
 |---|---|
 | `data/support_messages_200.csv` | The inbox. |
 | `data/reply_policy.txt` | The facts replies may state. The wording itself is in `src/replies.py`. |
-| `config/reply_ids.txt` | Which messages get a draft reply. |
+| `config/reply_ids.txt` | Which of the sample messages get a draft reply. New messages always get one. |
 | `config/overrides.csv` | Correct a label by hand. |
 | `config/verified_examples.csv` | Checked examples used when no rule matches. |
 
@@ -126,7 +126,7 @@ See [docs/sheet_setup.md](docs/sheet_setup.md). No key files or Google Cloud set
 - Asking how refunds work counts as `refund_request`.
 - A stop request wins over everything else in the same message.
 
-**Replies** are fixed templates. Hinglish is detected from a short word list. The policy has no rule for login or course access problems, so those replies only ask for details. The login reply also tells the customer not to send their password or OTP; that safety line is my addition, not part of the policy.
+**Replies** are fixed templates. Hinglish is detected from a short word list, so an unusual spelling can get an English reply. A new message with the wrong intent gets the wrong draft, so a person should read each draft before sending it. The policy has no rule for login or course access problems, so those replies only ask for details. The login reply also tells the customer not to send their password or OTP; that safety line is my addition, not part of the policy.
 
 **Not tested for real:** the PC-to-Google-Sheet route (`apps_script/Code.gs`) has only been run against a stand-in, never a real sheet.
 

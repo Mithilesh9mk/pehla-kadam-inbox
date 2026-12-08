@@ -15,7 +15,11 @@ OUTPUT = ROOT / "output" / "replies.csv"
 MAX_WORDS = 60  # replies must be under this
 
 HINGLISH_WORDS = {"hai", "kya", "nahi", "chahiye", "milega", "kab", "kiya", "gaya",
-                  "raha", "karte", "dilwaoge", "mat", "bhejo", "mehenga"}
+                  "raha", "karte", "dilwaoge", "mat", "bhejo", "mehenga",
+                  # common in new messages, including short spellings
+                  "yaar", "yr", "dedo", "paisa", "paise", "mera", "meri", "karo", "kardo", "krdo", "kaise",
+                  "kyun", "kyu", "hua", "nhi", "nahin", "wapas", "abhi", "bhi", "aur", "wala", "ka", "ke",
+                  "ko", "liye", "chaiye"}
 
 TEMPLATES = {
     "payment_failed": {
