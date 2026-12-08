@@ -10,7 +10,7 @@ Output: `message_id, intent, draft_reply` (in the 200 sample messages the reply 
 
 [Open the notebook in Colab](https://colab.research.google.com/github/Mithilesh9mk/pehla-kadam-inbox/blob/main/pehla_kadam_inbox.ipynb), choose **Runtime → Run all**, and click **Allow** when Google asks you to sign in and to connect your Drive.
 
-The first run makes two Google Sheets: **Pehla Kadam - Input Messages** (add new messages at the bottom) and **Pehla Kadam - Output Results** (new results are added at the bottom). The program's memory is kept in your Drive folder `pehla_kadam_inbox_output`.
+The first run makes two Google Sheets: **Pehla Kadam - Input Messages** (paste new messages into the `message` column; the ID is filled in for you) and **Pehla Kadam - Output Results** (new results are added at the bottom). The program's memory is kept in your Drive folder `pehla_kadam_inbox_output`.
 
 ### B. Windows double-click
 
@@ -127,6 +127,8 @@ See [docs/sheet_setup.md](docs/sheet_setup.md). No key files or Google Cloud set
 - A stop request wins over everything else in the same message.
 
 **Replies** are fixed templates. Hinglish is detected from a short word list, so an unusual spelling can get an English reply. A new message with the wrong intent gets the wrong draft, so a person should read each draft before sending it. The policy has no rule for login or course access problems, so those replies only ask for details. The login reply also tells the customer not to send their password or OTP; that safety line is my addition, not part of the policy.
+
+**Automatic IDs:** a row in the input sheet with a message and no ID gets the next free one. A message is known only by its ID, so clearing an old ID makes it count as new again, and pasting the same message twice processes it twice.
 
 **Not tested for real:** the PC-to-Google-Sheet route (`apps_script/Code.gs`) has only been run against a stand-in, never a real sheet.
 

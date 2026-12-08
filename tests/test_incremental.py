@@ -224,6 +224,31 @@ def test_colab_input() -> None:
     print("ok  Colab input sheet: made once, only new messages are processed")
 
 
+class FakeInput(FakeTab):
+    """An input sheet that accepts single-cell writes in column A."""
+
+    def batch_update(self, cells, **_):
+        for cell in cells:
+            row = self.rows[int(cell["range"].removeprefix("A")) - 1]
+            assert not row[0].strip(), "wrote over an existing ID"
+            row[0] = cell["values"][0][0]
+
+
+def test_auto_ids() -> None:
+    tab = FakeInput()
+    tab.rows = [["message_id", "received_at", "message"], ["M001", "", "stop"], ["", "", "otp nahi aaya"],
+                ["", "", ""], ["M207", "", "stop"], ["", "x", "refund chahiye"], ["", "x", ""]]
+    assert sheets.number_rows(tab, {"M001", "M210"}) == ["M211", "M212"]  # never reuses a processed ID
+    assert [row[0] for row in tab.rows[1:]] == ["M001", "M211", "", "M207", "M212", ""]
+    assert sheets.number_rows(tab, set()) == []  # the IDs stay on the next run
+    assert list(sheets.read_input(tab)["message_id"]) == ["M001", "M211", "M207", "M212"]
+    tab.rows = [["message_id", "received_at", "message"], ["", "", "stop"]]
+    assert sheets.number_rows(tab, set()) == ["M201"]
+    tab.rows = [["name", "phone", "note"], ["", "", "keep"]]
+    assert sheets.number_rows(tab, set()) == [] and tab.rows[1] == ["", "", "keep"]
+    print("ok  input sheet: rows without an ID get the next free one, nothing else is written")
+
+
 class FakeScript(BaseHTTPRequestHandler):
     """Answers like Apps Script: a POST is redirected, and the GET returns the result."""
     received: list = []
@@ -272,5 +297,6 @@ if __name__ == "__main__":
     test_append_mode()
     test_colab_append()
     test_colab_input()
+    test_auto_ids()
     test_colab_colours()
     test_webhook()

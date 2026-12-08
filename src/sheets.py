@@ -11,6 +11,7 @@ A Sheet problem never stops the pipeline, because output.csv is already saved.
 import hashlib
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -53,7 +54,7 @@ def open_or_create(client, name: str, first_rows: list[list[str]]):
 
 
 def read_input(tab) -> pd.DataFrame:
-    """The messages typed into the input sheet. The sheet is only read, never written."""
+    """The messages typed into the input sheet. Rows with no ID yet are left to number_rows()."""
     rows = tab.get_all_values()
     if not rows or [cell.strip() for cell in rows[0][:3]] != INPUT_COLUMNS:
         raise ValueError(f"The first row of the input sheet must be: {', '.join(INPUT_COLUMNS)}")
@@ -62,11 +63,34 @@ def read_input(tab) -> pd.DataFrame:
         message_id, received_at, message = (list(row) + ["", "", ""])[:3]
         if message_id.strip() and message.strip():
             messages.append([message_id.strip(), received_at, message])
-        elif message_id.strip() or message.strip():
+        elif message_id.strip():
             incomplete.append(number)
     if incomplete:
-        print(f"Skipped input sheet rows with no ID or no message: {incomplete}")
+        print(f"Skipped input sheet rows with an ID but no message: {incomplete}")
     return pd.DataFrame(messages, columns=INPUT_COLUMNS)
+
+
+def number_rows(tab, taken: set[str]) -> list[str]:
+    """Write the next free ID into each input row that has a message but no ID.
+
+    Only empty ID cells are written. `taken` holds the IDs already processed, so the ID of a
+    deleted row is not given out again. Returns the new IDs.
+    """
+    rows = tab.get_all_values()
+    if not rows or [cell.strip() for cell in rows[0][:3]] != INPUT_COLUMNS:
+        return []  # read_input() reports a wrong first row
+    used = taken | {row[0].strip() for row in rows[1:] if row}
+    last = max([200] + [int(i[1:]) for i in used if re.fullmatch(r"M\d+", i)])  # M001-M200 are the sample
+    cells, given = [], []
+    for number, row in enumerate(rows[1:], start=2):
+        message_id, _, message = (list(row) + ["", "", ""])[:3]
+        if message.strip() and not message_id.strip():
+            last += 1
+            given.append(f"M{last:03d}")
+            cells.append({"range": f"A{number}", "values": [[given[-1]]]})
+    if cells:
+        tab.batch_update(cells, value_input_option="RAW")
+    return given
 
 
 def append_new(tab, out: pd.DataFrame) -> tuple[int, int]:

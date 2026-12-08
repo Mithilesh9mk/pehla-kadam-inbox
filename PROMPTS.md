@@ -313,3 +313,13 @@ So above is the pasted thing from the Google call, from what the interviewer ask
 ~~~~text
 And tell me, how should I share this project to them?And they should be able to rerun this entire project, and also they will add their new entries, or I will also test. So that should be also working in an append form, right? That should also work.
 ~~~~
+
+## 17. Automatic message IDs
+
+~~~~text
+What if I don't fill the message ID in the input sheet, just the input text from the WhatsApp that I have received? Still, does it work?
+~~~~
+
+~~~~text
+Yes, add auto IDs
+~~~~

@@ -9,7 +9,7 @@ There are two ways. Pick the one that matches where you run the program.
 | **Google Colab** (in your web browser) | Two clicks on **Allow** | 2 minutes |
 | **Your own computer** | A Google Sheet with a small script added to it | 10 minutes, once |
 
-In both, new rows are **added at the bottom**. Rows already in the sheet are never changed or removed. A row counts as already there if its `message_id` is in the first column.
+In both, new rows are **added at the bottom**. Rows already in the sheet are never changed or removed (the only thing written into the input sheet is a missing ID). A row counts as already there if its `message_id` is in the first column.
 
 The program writes to the **first tab** of the results sheet only, and refuses if that tab holds something else.
 
@@ -26,7 +26,7 @@ There is nothing to set up. The notebook makes the sheets for you.
    - **Pehla Kadam - Input Messages**: the messages. The first time it holds the 200 that came with the program.
    - **Pehla Kadam - Output Results**: `message_id`, `intent`, `draft_reply`.
 
-**Every time after that:** type new messages at the bottom of the input sheet (a new ID, the date and time, the message), then choose **Runtime → Run all**. Only the new ones are processed and added to the bottom of the output sheet.
+**Every time after that:** paste new messages at the bottom of the input sheet, in the `message` column (leave the ID empty and it is filled in for you; the date is optional), then choose **Runtime → Run all**. Only the new ones are processed and added to the bottom of the output sheet.
 
 **Reading the output sheet:** rows from the latest run are **yellow**, or **orange** if the program is unsure. Older rows are white. Hover over cell A1 to see when the new rows were added. **Step 6** prints a link that opens the sheet right at the new rows. The program manages the row colours, so colours you add yourself will be cleared.
 
