@@ -2,7 +2,8 @@
 
 On your computer: sync() POSTs the rows to the Apps Script in apps_script/Code.gs,
 using SHEET_WEBHOOK_URL and SHEET_TOKEN from .env.
-In Colab: the notebook signs in with your Google account and calls append_new().
+In Colab: the notebook signs in with your Google account, reads new messages from your input
+sheet with read_input(), and adds results to your output sheet with append_new().
 Setup for both: docs/sheet_setup.md
 
 A Sheet problem never stops the pipeline, because output.csv is already saved.
@@ -12,6 +13,7 @@ import json
 import os
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 from dotenv import load_dotenv
@@ -22,10 +24,49 @@ OUTPUT = OUTPUT_DIR / "output.csv"
 PUSHED = OUTPUT_DIR / "sheet_pushed.json"  # which rows the sheet has already received
 COLUMNS = ["message_id", "intent", "draft_reply"]
 TIMEOUT_SECONDS = 60
+INPUT_COLUMNS = ["message_id", "received_at", "message"]
+DRIVE_FILES = "https://www.googleapis.com/drive/v3/files"
+INDIA = timezone(timedelta(hours=5, minutes=30))
+WHITE = {"red": 1, "green": 1, "blue": 1}
+YELLOW = {"red": 1, "green": 0.95, "blue": 0.6}   # new
+ORANGE = {"red": 1, "green": 0.78, "blue": 0.5}   # new and unsure: check first
+HEADER = {"red": 0.1, "green": 0.27, "blue": 0.22}
+WIDTHS = [110, 220, 640]
 
 
 def read_output(path=OUTPUT) -> pd.DataFrame:
     return pd.read_csv(path, dtype=str, encoding="utf-8-sig").fillna("")
+
+
+def open_or_create(client, name: str, first_rows: list[list[str]]):
+    """Your own spreadsheet with exactly this name, made if there is none. Returns (book, made)."""
+    query = (f'name = "{name}" and mimeType = "application/vnd.google-apps.spreadsheet" '
+             "and trashed = false and 'me' in owners")
+    found = client.http_client.request("get", DRIVE_FILES, params={"q": query}).json()["files"]
+    if len(found) > 1:
+        raise ValueError(f"Your Drive has {len(found)} sheets called '{name}'. Rename the extra ones.")
+    if found:
+        return client.open_by_key(found[0]["id"]), False
+    book = client.create(name)
+    book.sheet1.append_rows(first_rows, value_input_option="RAW", table_range="A1")
+    return book, True
+
+
+def read_input(tab) -> pd.DataFrame:
+    """The messages typed into the input sheet. The sheet is only read, never written."""
+    rows = tab.get_all_values()
+    if not rows or [cell.strip() for cell in rows[0][:3]] != INPUT_COLUMNS:
+        raise ValueError(f"The first row of the input sheet must be: {', '.join(INPUT_COLUMNS)}")
+    messages, incomplete = [], []
+    for number, row in enumerate(rows[1:], start=2):
+        message_id, received_at, message = (list(row) + ["", "", ""])[:3]
+        if message_id.strip() and message.strip():
+            messages.append([message_id.strip(), received_at, message])
+        elif message_id.strip() or message.strip():
+            incomplete.append(number)
+    if incomplete:
+        print(f"Skipped input sheet rows with no ID or no message: {incomplete}")
+    return pd.DataFrame(messages, columns=INPUT_COLUMNS)
 
 
 def append_new(tab, out: pd.DataFrame) -> tuple[int, int]:
@@ -41,6 +82,52 @@ def append_new(tab, out: pd.DataFrame) -> tuple[int, int]:
         tab.append_rows(values, value_input_option="RAW",
                         insert_data_option="INSERT_ROWS", table_range="A1")
     return len(new), len(out) - len(new)
+
+
+def ids_in(tab) -> set[str]:
+    return {row[0] for row in tab.get_all_values()[1:] if row and row[0]}
+
+
+def style_output(tab, before: set[str], unsure: set[str]) -> int | None:
+    """Looks only: no value, column or row order is changed.
+
+    Rows that were not in `before` are coloured, and older colours are cleared. If nothing
+    is new, the colours from the last new batch stay. The first fill is left plain.
+    Returns the sheet row number of the first coloured row.
+    """
+    values = tab.get_all_values()
+    new = [i for i, row in enumerate(values) if i and row and row[0] and row[0] not in before]
+    if not before:
+        new = []
+
+    def cells(first, last, **style):
+        return {"repeatCell": {
+            "range": {"sheetId": tab.id, "startRowIndex": first, "endRowIndex": last,
+                      "startColumnIndex": 0, "endColumnIndex": len(COLUMNS)},
+            "cell": {"userEnteredFormat": style},
+            "fields": ",".join(f"userEnteredFormat.{name}" for name in style)}}
+
+    requests = [
+        {"updateSheetProperties": {"properties": {"sheetId": tab.id, "gridProperties": {"frozenRowCount": 1}},
+                                   "fields": "gridProperties.frozenRowCount"}},
+        cells(0, 1, backgroundColor=HEADER,
+              textFormat={"bold": True, "foregroundColor": WHITE}),
+        cells(1, len(values), verticalAlignment="TOP", wrapStrategy="WRAP"),
+    ]
+    requests += [{"updateDimensionProperties": {
+        "range": {"sheetId": tab.id, "dimension": "COLUMNS", "startIndex": n, "endIndex": n + 1},
+        "properties": {"pixelSize": width}, "fields": "pixelSize"}} for n, width in enumerate(WIDTHS)]
+    if new:
+        requests.append(cells(1, len(values), backgroundColor=WHITE))
+        requests += [cells(i, i + 1, backgroundColor=ORANGE if values[i][0] in unsure else YELLOW) for i in new]
+        note = (f"{len(new)} new rows added {datetime.now(INDIA):%d %b %Y, %H:%M} (India time), "
+                f"starting at row {new[0] + 1}.\nYellow = new. Orange = new and unsure: check these first.")
+        requests.append({"updateCells": {
+            "range": {"sheetId": tab.id, "startRowIndex": 0, "endRowIndex": 1,
+                      "startColumnIndex": 0, "endColumnIndex": 1},
+            "rows": [{"values": [{"note": note}]}], "fields": "note"}})
+    tab.spreadsheet.batch_update({"requests": requests})
+    return new[0] + 1 if new else None
 
 
 def post(url: str, token: str, rows: list[dict]) -> dict:

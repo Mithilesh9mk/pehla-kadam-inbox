@@ -8,7 +8,9 @@ Output: `message_id, intent, draft_reply` (the reply is blank except for the 10)
 
 ### A. Google Colab (nothing to install)
 
-[Open the notebook in Colab](https://colab.research.google.com/github/Mithilesh9mk/pehla-kadam-inbox/blob/main/pehla_kadam_inbox.ipynb), choose **Runtime → Run all**, and click **Allow** when Google asks to connect your Drive. Results are saved in your Drive folder `pehla_kadam_inbox_output`.
+[Open the notebook in Colab](https://colab.research.google.com/github/Mithilesh9mk/pehla-kadam-inbox/blob/main/pehla_kadam_inbox.ipynb), choose **Runtime → Run all**, and click **Allow** when Google asks you to sign in and to connect your Drive.
+
+The first run makes two Google Sheets: **Pehla Kadam - Input Messages** (add new messages at the bottom) and **Pehla Kadam - Output Results** (new results are added at the bottom). The program's memory is kept in your Drive folder `pehla_kadam_inbox_output`.
 
 ### B. Windows double-click
 

@@ -6,24 +6,31 @@ There are two ways. Pick the one that matches where you run the program.
 
 | Where you run it | What you need | Time |
 |---|---|---|
-| **Google Colab** (in your web browser) | A Google Sheet and one click on **Allow** | 2 minutes |
+| **Google Colab** (in your web browser) | Two clicks on **Allow** | 2 minutes |
 | **Your own computer** | A Google Sheet with a small script added to it | 10 minutes, once |
 
 In both, new rows are **added at the bottom**. Rows already in the sheet are never changed or removed. A row counts as already there if its `message_id` is in the first column.
 
-Use a new, empty sheet the first time. The program writes to the **first tab** only, and refuses if that tab holds something else.
+The program writes to the **first tab** of the results sheet only, and refuses if that tab holds something else.
 
 ---
 
 ## A. Google Colab
 
-1. Go to [sheets.new](https://sheets.new) to make an empty sheet. Give it any name.
-2. Look at its web address: `https://docs.google.com/spreadsheets/d/`**`this-long-code`**`/edit`. Copy the long code. This is the **sheet ID**.
-3. Open the notebook `pehla_kadam_inbox.ipynb` in Colab and choose **Runtime → Run all**.
-4. When Google asks to connect your Drive, click **Allow**.
-5. Scroll to **Step 6**, paste the sheet ID into **SHEET_ID**, and press the play button of that step.
-6. A Google sign-in popup appears. Choose the account that owns the sheet and click **Allow**.
-7. You should see a line like *Added 200 rows to the sheet*.
+There is nothing to set up. The notebook makes the sheets for you.
+
+1. Open the notebook `pehla_kadam_inbox.ipynb` in Colab and choose **Runtime → Run all**.
+2. A Google sign-in popup appears. Choose your account and click **Allow**.
+3. When Google asks to connect your Drive, click **Allow** again.
+4. **Step 2** prints the links to your two sheets:
+   - **Pehla Kadam - Input Messages**: the messages. The first time it holds the 200 that came with the program.
+   - **Pehla Kadam - Output Results**: `message_id`, `intent`, `draft_reply`.
+
+**Every time after that:** type new messages at the bottom of the input sheet (a new ID, the date and time, the message), then choose **Runtime → Run all**. Only the new ones are processed and added to the bottom of the output sheet.
+
+**Reading the output sheet:** rows from the latest run are **yellow**, or **orange** if the program is unsure. Older rows are white. Hover over cell A1 to see when the new rows were added. **Step 6** prints a link that opens the sheet right at the new rows. The program manages the row colours, so colours you add yourself will be cleared.
+
+Keep the two sheet names as they are, and keep only one sheet with each name. If you rename one, put the new name into Step 2.
 
 There are no key files and nothing to set up in Google Cloud.
 
@@ -99,7 +106,7 @@ The program never stops because of the sheet. It prints the reason, keeps `outpu
 | `SHEET_TOKEN is not set in Script properties` | Do setup B step 2. |
 | `did not reply like the script` or `error 401` / `403` / `404` | Check the web address ends in `/exec` and **Who has access** is **Anyone**. |
 | `the first tab has other data in it` | Use a new, empty sheet. |
-| Colab: `The sheet was NOT updated` | Check the sheet ID, and that you signed in with an account that can edit the sheet. |
+| Colab: `GOOGLE SHEETS NOT USED` or `output sheet was NOT updated` | Read the reason in brackets. Run again and click **Allow** on the sign-in popup. |
 
 ## Good to know
 

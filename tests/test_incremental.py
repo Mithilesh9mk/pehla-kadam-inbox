@@ -109,6 +109,15 @@ class FakeTab:
     def append_rows(self, values, **_):
         self.rows += [list(row) for row in values]
 
+    id = 0
+
+    @property
+    def spreadsheet(self):
+        return self
+
+    def batch_update(self, body):
+        self.requests = body["requests"]
+
 
 def test_colab_append() -> None:
     tab = FakeTab()
@@ -127,6 +136,91 @@ def test_colab_append() -> None:
     except ValueError:
         assert tab.rows == [["name", "phone"]]
     print("ok  Colab sheet: appends only missing rows, leaves other data alone")
+
+
+def colours(tab) -> dict:
+    """Sheet row number -> colour set by the last styling (header and white reset left out)."""
+    found = {}
+    for request in tab.requests:
+        cell = request.get("repeatCell")
+        if cell and cell["range"]["startRowIndex"]:
+            colour = cell["cell"]["userEnteredFormat"].get("backgroundColor")
+            if colour and colour != sheets.WHITE:
+                found[cell["range"]["startRowIndex"] + 1] = colour
+    return found
+
+
+def test_colab_colours() -> None:
+    tab = FakeTab()
+    out = pd.DataFrame([["M001", "price_question", ""]], columns=sheets.COLUMNS)
+    before = sheets.ids_in(tab)
+    sheets.append_new(tab, out)
+    assert sheets.style_output(tab, before, set()) is None and colours(tab) == {}  # first fill is plain
+    out.loc[1] = ["M002", "login_issue", ""]
+    out.loc[2] = ["M003", "login_issue", ""]
+    before = sheets.ids_in(tab)
+    sheets.append_new(tab, out)
+    values = [list(row) for row in tab.rows]
+    assert sheets.style_output(tab, before, {"M003"}) == 3
+    assert colours(tab) == {3: sheets.YELLOW, 4: sheets.ORANGE} and tab.rows == values
+    assert sheets.style_output(tab, sheets.ids_in(tab), set()) is None
+    assert not any("updateCells" in r or "backgroundColor" in str(r) and r["repeatCell"]["range"]["startRowIndex"]
+                   for r in tab.requests)  # nothing new: the last colours and note stay
+    print("ok  output sheet: only new rows are coloured, values untouched")
+
+
+class FakeDrive:
+    """Just enough of gspread: find a sheet by name, make one, open one."""
+
+    def __init__(self):
+        self.books = {}  # id -> (name, tab)
+        self.http_client = self
+
+    def request(self, method, endpoint, params):
+        assert method == "get" and "trashed = false" in params["q"] and "'me' in owners" in params["q"]
+        found = [{"id": key} for key, (name, _) in self.books.items() if f'name = "{name}"' in params["q"]]
+        return type("Response", (), {"json": lambda _: {"files": found}})()
+
+    def open_by_key(self, key):
+        return type("Book", (), {"sheet1": self.books[key][1], "url": f"fake://sheet/{key}"})()
+
+    def create(self, name):
+        key = str(len(self.books))
+        self.books[key] = (name, FakeTab())
+        return self.open_by_key(key)
+
+
+def test_colab_input() -> None:
+    drive = FakeDrive()
+    starter = pd.read_csv(ROOT / "data" / "support_messages_200.csv", dtype=str)
+    first = [list(starter.columns)] + starter.values.tolist()
+    book, made = sheets.open_or_create(drive, "Input", first)
+    assert made and sheets.read_input(book.sheet1).equals(starter)
+    book, made = sheets.open_or_create(drive, "Input", first)
+    assert not made and len(book.sheet1.rows) == 201  # found again, not filled twice
+    with tempfile.TemporaryDirectory() as tmp:
+        project = Path(tmp) / "project"
+        shutil.copytree(ROOT, project, ignore=shutil.ignore_patterns(".env", ".git", "output", "__pycache__"))
+        batch = project / "from_sheet.csv"
+
+        def pipeline() -> str:
+            sheets.read_input(book.sheet1).to_csv(batch, index=False)
+            return run(project, "--add", str(batch))
+
+        assert "200 new processed, 0 skipped" in pipeline()
+        assert "0 new processed, 200 skipped" in pipeline()
+        book.sheet1.rows += [["", "", ""], ["M201", "2026-12-08 10:00", "refund chahiye"], ["M202", "", ""]]
+        assert "1 new processed, 200 skipped" in pipeline()
+        assert "0 new processed, 201 skipped" in pipeline()
+    drive.create("Input")
+    for bad in (lambda: sheets.open_or_create(drive, "Input", first),
+                lambda: sheets.read_input(FakeTab())):
+        try:
+            bad()
+            raise AssertionError("accepted two sheets with one name, or a sheet with no headings")
+        except ValueError:
+            pass
+    print("ok  Colab input sheet: made once, only new messages are processed")
 
 
 class FakeScript(BaseHTTPRequestHandler):
@@ -174,4 +268,6 @@ def test_webhook() -> None:
 if __name__ == "__main__":
     test_append_mode()
     test_colab_append()
+    test_colab_input()
+    test_colab_colours()
     test_webhook()
